@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Legion — sites, sistemas, bots e IA sob medida</title>
+<meta name="description" content="Code Legion: sites, sistemas, software, programas de computador, bots, painéis, apps e ferramentas de IA sob medida. Conheça o MEDUSA, a IA local da Legião.">
+<link rel="icon" href="logo-escuro.svg" type="image/svg+xml">
+<style>
+/* ============ CODE LEGION — identidade verde neon sobre preto ============ */
+:root {
+  --bg: #040804;
+  --bg2: #071007;
+  --panel: #0a160b;
+  --panel2: #0d1d0f;
+  --border: #17371c;
+  --green: #39ff14;
+  --green2: #22c55e;
+  --green3: #86ffb0;
+  --text: #eafff0;
+  --muted: #9ec7a7;
+  --dim: #5c8266;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; overflow-x: hidden; }
+img { max-width: 100%; display: block; }
+a { color: var(--green3); text-decoration: none; }
+a:hover { color: #fff; }
+::selection { background: rgba(57,255,20,.3); }
+
+/* barra de progresso de leitura */
+#progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 999;
+  background: linear-gradient(90deg, var(--green2), var(--green)); box-shadow: 0 0 12px var(--green); }
+
+/* camadas de fundo animadas */
+#bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; opacity: .5; }
+#bg-fade { position: fixed; inset: 0; z-index: -2;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(4,8,4,.25), rgba(4,8,4,.92) 80%); }
+#particles, #money { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#money { z-index: 60; }
+
+/* nav */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; gap: 22px;
+  padding: 14px 5vw; transition: background .3s, box-shadow .3s; }
+.nav.scrolled { background: rgba(4,8,4,.88); backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--border); }
+.nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .14em; color: #fff; }
+.nav .brand img { width: 34px; height: 34px; }
+.nav .brand small { display: block; font-size: 10px; letter-spacing: .3em; color: var(--dim); font-weight: 400; }
+.nav .links { margin-left: auto; display: flex; gap: 22px; align-items: center; font-size: 14px; }
+.nav .links a { color: var(--muted); }
+.nav .links a:hover { color: #fff; }
+@media (max-width: 860px) { .nav .links a:not(.btn) { display: none; } }
+
+.btn { display: inline-block; background: linear-gradient(135deg, var(--green), var(--green2)); color: #041004 !important;
+  border: 0; border-radius: 14px; padding: 13px 30px; font: 700 14px var(--font); cursor: pointer;
+  box-shadow: 0 6px 24px rgba(57,255,20,.28); transition: transform .2s, box-shadow .2s; text-transform: uppercase; letter-spacing: .04em; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(57,255,20,.45); }
+.btn.ghost { background: transparent; border: 1px solid var(--green2); color: var(--green3) !important; box-shadow: none; }
+.btn.ghost:hover { background: rgba(57,255,20,.1); }
+
+/* hero */
+.hero { min-height: 100vh; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 5vw;
+  padding: 120px 6vw 80px; position: relative; overflow: hidden; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; text-align: center; } .hero .ctas, .hero .stats { justify-content: center; } }
+.hero > * { position: relative; }
+.hero .kicker { font-family: var(--mono); font-size: 14px; color: var(--green); letter-spacing: .12em; text-shadow: 0 0 14px rgba(57,255,20,.6); }
+.hero h1 { font: 800 clamp(36px, 5.2vw, 62px)/1.1 var(--font); color: #fff; margin: 16px 0 18px; }
+.hero h1 em { font-style: normal; color: var(--green); text-shadow: 0 0 26px rgba(57,255,20,.55); }
+.hero p.sub { color: var(--muted); font-size: 18px; max-width: 54ch; }
+.hero .ctas { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+.hero .stats { display: flex; gap: 34px; margin-top: 44px; }
+.hero .stats b { display: block; font: 800 26px var(--font); color: var(--green); text-shadow: 0 0 18px rgba(57,255,20,.5); }
+.hero .stats span { color: var(--dim); font-size: 13px; }
+
+/* robô mascote */
+.robot-wrap { position: relative; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.robot { width: min(300px, 60vw); filter: drop-shadow(0 24px 60px rgba(57,255,20,.3)); animation: floaty 4.5s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-18px) rotate(1.2deg); } }
+.robot .eye-pupil { transition: transform .12s linear; }
+.robot .antenna-dot { animation: pulse 1.6s ease-in-out infinite; transform-origin: center; }
+@keyframes pulse { 0%,100% { opacity: 1; r: 6; } 50% { opacity: .35; r: 4; } }
+.robot .lid { animation: blink 4.2s infinite; transform-origin: center; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+.speech { margin-top: 18px; background: rgba(6,18,8,.9); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 20px; font-family: var(--mono); font-size: 15px; color: var(--green); min-width: min(340px, 80vw);
+  box-shadow: 0 0 30px rgba(57,255,20,.12), inset 0 0 24px rgba(57,255,20,.05); }
+.speech .caret { display: inline-block; width: 9px; height: 17px; background: var(--green); vertical-align: -3px;
+  animation: caret 1s steps(1) infinite; box-shadow: 0 0 10px var(--green); }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* seções */
+section { padding: 96px 6vw; position: relative; }
+.sec-head { text-align: center; max-width: 740px; margin: 0 auto 56px; }
+.sec-head .kicker { font-family: var(--mono); letter-spacing: .2em; font-size: 13px; color: var(--green); }
+.sec-head h2 { font: 800 clamp(28px, 3.4vw, 42px)/1.15 var(--font); color: #fff; margin: 12px 0; }
+.sec-head p { color: var(--muted); }
+
+/* reveal on scroll */
+.reveal { opacity: 0; transform: translateY(34px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.on { opacity: 1; transform: none; }
+
+/* serviços */
+.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.svc { background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--border); border-radius: 18px;
+  padding: 30px 26px; transition: transform .25s, border-color .25s, box-shadow .25s; transform-style: preserve-3d; position: relative; overflow: hidden; }
+.svc::after { content: ""; position: absolute; inset: 0; background: radial-gradient(400px 160px at var(--mx,50%) var(--my,0%), rgba(57,255,20,.14), transparent 70%); opacity: 0; transition: opacity .25s; }
+.svc:hover::after { opacity: 1; }
+.svc:hover { border-color: var(--green2); box-shadow: 0 20px 50px rgba(57,255,20,.16); }
+.svc .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 18px;
+  background: rgba(57,255,20,.08); border: 1px solid var(--border); color: var(--green); }
+.svc h3 { color: #fff; font-size: 19px; margin-bottom: 8px; }
+.svc p { color: var(--muted); font-size: 14.5px; }
+
+/* ferramenta MEDUSA */
+.tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+@media (max-width: 900px) { .tool-grid { grid-template-columns: 1fr; } }
+.tool-info .tag { display: inline-block; font-family: var(--mono); font-size: 12px; color: var(--green);
+  border: 1px solid var(--border); padding: 4px 14px; border-radius: 999px; margin-bottom: 16px; }
+.tool-info h3 { font: 800 clamp(26px, 3vw, 38px) var(--font); color: #fff; margin-bottom: 14px; }
+.tool-info h3 span { color: var(--green); text-shadow: 0 0 22px rgba(57,255,20,.5); }
+.tool-info p { color: var(--muted); }
+.tool-info ul { margin: 20px 0 26px; padding: 0; list-style: none; }
+.tool-info li { margin: 10px 0; color: var(--muted); padding-left: 28px; position: relative; }
+.tool-info li::before { content: ">"; position: absolute; left: 0; color: var(--green); font-family: var(--mono); font-weight: 700; }
+.term { background: rgba(4,12,5,.95); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0,0,0,.5), 0 0 40px rgba(57,255,20,.1); }
+.term .bar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: rgba(57,255,20,.04); }
+.term .bar i { width: 12px; height: 12px; border-radius: 50%; background: var(--border); }
+.term .bar i:first-child { background: #ff5f56; } .term .bar i:nth-child(2) { background: #ffbd2e; } .term .bar i:last-child { background: var(--green2); }
+.term .body { padding: 20px; font-family: var(--mono); font-size: 14px; min-height: 190px; }
+.term .body .p { color: var(--green3); } .term .body .c { color: var(--text); }
+.term .body .ok { color: var(--green); }
+
+/* planos */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+.plan { background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--border); border-radius: 20px;
+  padding: 32px 28px; position: relative; transition: transform .3s, border-color .3s, box-shadow .3s; display: flex; flex-direction: column; }
+.plan:hover { transform: translateY(-8px); border-color: var(--green2); box-shadow: 0 24px 60px rgba(57,255,20,.18); }
+.plan.hot { border-color: var(--green); box-shadow: 0 0 44px rgba(57,255,20,.22); }
+.plan .badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--green); color: #041004;
+  font: 700 11px var(--font); text-transform: uppercase; letter-spacing: .1em; padding: 5px 16px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 0 18px rgba(57,255,20,.6); }
+.plan h3 { color: #fff; font-size: 20px; }
+.plan .price { font: 800 40px var(--font); color: var(--green); margin: 10px 0 4px; text-shadow: 0 0 24px rgba(57,255,20,.45); }
+.plan .period { color: var(--dim); font-size: 13px; margin-bottom: 18px; min-height: 18px; }
+.plan ul { list-style: none; padding: 0; margin: 0 0 26px; flex: 1; }
+.plan li { color: var(--muted); font-size: 14px; margin: 9px 0; padding-left: 24px; position: relative; }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+.plan .btn { text-align: center; }
+
+/* cta final */
+.final { text-align: center; padding: 120px 6vw; }
+.final h2 { font: 800 clamp(28px, 3.6vw, 44px) var(--font); color: #fff; margin-bottom: 14px; }
+.final h2 span { color: var(--green); text-shadow: 0 0 26px rgba(57,255,20,.5); }
+.final p { color: var(--muted); margin-bottom: 30px; }
+
+footer { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 26px 5vw;
+  border-top: 1px solid var(--border); color: var(--dim); font-size: 13px; background: rgba(4,8,4,.8); }
+
+/* chat widget */
+#chat-fab { position: fixed; right: 22px; bottom: 22px; z-index: 200; width: 62px; height: 62px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--green2)); border: 0; cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 10px 34px rgba(57,255,20,.45); transition: transform .2s; }
+#chat-fab:hover { transform: scale(1.08); }
+#chat-fab svg { width: 30px; height: 30px; }
+#chat-panel { position: fixed; right: 22px; bottom: 96px; z-index: 200; width: min(360px, calc(100vw - 44px));
+  background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 30px rgba(57,255,20,.12);
+  transform: translateY(16px) scale(.97); opacity: 0; pointer-events: none; transition: .25s ease; }
+#chat-panel.open { transform: none; opacity: 1; pointer-events: auto; }
+#chat-panel .head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: rgba(57,255,20,.05); }
+#chat-panel .head b { color: #fff; font-size: 15px; }
+#chat-panel .head small { display: block; color: var(--dim); font-size: 11px; }
+#chat-panel .head img { width: 30px; height: 30px; }
+#chat-msgs { height: 260px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 85%; padding: 9px 13px; border-radius: 13px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; }
+.msg.bot { background: var(--panel2); border: 1px solid var(--border); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.me { background: rgba(57,255,20,.16); border: 1px solid rgba(57,255,20,.35); color: var(--text); align-self: flex-end; border-bottom-right-radius: 4px; }
+#chat-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px 10px; }
+.chip { background: transparent; border: 1px solid var(--border); color: var(--green3); border-radius: 999px;
+  padding: 5px 12px; font: 600 11.5px var(--font); cursor: pointer; }
+.chip:hover { border-color: var(--green2); background: rgba(57,255,20,.08); }
+#chat-form { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); }
+#chat-form input { flex: 1; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); padding: 10px 12px; font: 400 13.5px var(--font); outline: none; }
+#chat-form input:focus { border-color: var(--green2); }
+#chat-form button { background: var(--green); color: #041004; border: 0; border-radius: 10px; padding: 0 16px; font: 700 13px var(--font); cursor: pointer; }
+#chat-wa { display: block; text-align: center; padding: 11px; font: 700 12.5px var(--font); color: #041004 !important;
+  background: linear-gradient(135deg, var(--green), var(--green2)); text-transform: uppercase; letter-spacing: .05em; }
+#chat-wa:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<video id="bg-video" autoplay muted loop playsinline poster=""><source src="bg-rain.mp4" type="video/mp4"></video>
+<div id="bg-fade"></div>
+<canvas id="particles"></canvas>
+<canvas id="money"></canvas>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="#top">
+    <img src="logo-claro.png" alt="Code Legion">
+    <span>CODE LEGION<small>FEITA PRA CRIAR</small></span>
+  </a>
+  <div class="links">
+    <a href="#servicos">Serviços</a>
+    <a href="#ferramenta">A ferramenta</a>
+    <a href="#planos">Planos</a>
+    <a href="membros.html">Área VIP</a>
+    <a class="btn" id="nav-wa" style="padding:9px 22px" target="_blank" rel="noopener">Chama no WhatsApp</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <p class="kicker" id="hero-kicker"></p>
+    <h1 id="hero-title"></h1>
+    <p class="sub" id="hero-sub"></p>
+    <div class="ctas">
+      <a class="btn" href="#planos" id="hero-cta1"></a>
+      <a class="btn ghost" href="membros.html" id="hero-cta2"></a>
+    </div>
+    <div class="stats" id="hero-stats"></div>
+  </div>
+  <div class="robot-wrap" id="robot-wrap">
+    <svg class="robot" id="robot" viewBox="0 0 220 240" fill="none" aria-label="Legion, o robô da Code Legion">
+      <!-- antena -->
+      <line x1="110" y1="26" x2="110" y2="48" stroke="#39ff14" stroke-width="4" stroke-linecap="round"/>
+      <circle class="antenna-dot" cx="110" cy="20" r="6" fill="#39ff14"/>
+      <!-- cabeça -->
+      <rect x="45" y="48" width="130" height="96" rx="26" fill="#0a160b" stroke="#39ff14" stroke-width="3"/>
+      <rect x="57" y="60" width="106" height="72" rx="18" fill="#040c05" stroke="#17371c" stroke-width="2"/>
+      <!-- olhos -->
+      <g class="eye" id="eye-l"><ellipse cx="88" cy="94" rx="15" ry="15" fill="#0f2b13"/><circle class="eye-pupil" cx="88" cy="94" r="7" fill="#39ff14"/></g>
+      <g class="eye" id="eye-r"><ellipse cx="132" cy="94" rx="15" ry="15" fill="#0f2b13"/><circle class="eye-pupil" cx="132" cy="94" r="7" fill="#39ff14"/></g>
+      <rect class="lid" x="71" y="79" width="34" height="30" rx="8" fill="#040c05"/>
+      <rect class="lid" x="115" y="79" width="34" height="30" rx="8" fill="#040c05"/>
+      <!-- boca -->
+      <path d="M92 118 q18 12 36 0" stroke="#39ff14" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <!-- orelhas -->
+      <rect x="33" y="82" width="12" height="28" rx="6" fill="#0a160b" stroke="#39ff14" stroke-width="3"/>
+      <rect x="175" y="82" width="12" height="28" rx="6" fill="#0a160b" stroke="#39ff14" stroke-width="3"/>
+      <!-- pescoço e corpo -->
+      <rect x="100" y="144" width="20" height="12" fill="#0a160b" stroke="#39ff14" stroke-width="3"/>
+      <rect x="58" y="156" width="104" height="66" rx="20" fill="#0a160b" stroke="#39ff14" stroke-width="3"/>
+      <text x="110" y="196" text-anchor="middle" font-family="monospace" font-size="21" font-weight="bold" fill="#39ff14">&gt;_</text>
+      <!-- braços -->
+      <path d="M58 176 q-26 6 -22 30" stroke="#39ff14" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <path d="M162 176 q26 6 22 30" stroke="#39ff14" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <circle cx="35" cy="208" r="7" fill="#39ff14"/>
+      <circle cx="185" cy="208" r="7" fill="#39ff14"/>
+    </svg>
+    <div class="speech"><span id="typed"></span><span class="caret"></span></div>
+  </div>
+</header>
+
+<section id="servicos">
+  <div class="sec-head reveal">
+    <p class="kicker">// serviços</p>
+    <h2>Uma legião inteira trabalhando no seu projeto</h2>
+    <p>Do site ao bot, tudo sob medida. Você sonha, a gente codifica.</p>
+  </div>
+  <div class="services" id="services-grid"></div>
+</section>
+
+<section id="ferramenta" style="background:rgba(7,16,7,.72)">
+  <div class="tool-grid">
+    <div class="tool-info reveal">
+      <span class="tag" id="tool-tag"></span>
+      <h3 id="tool-name"></h3>
+      <p id="tool-desc"></p>
+      <ul id="tool-bullets"></ul>
+      <a class="btn" href="#planos">Ver planos do MEDUSA</a>
+    </div>
+    <div class="term reveal" id="term">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body" id="term-body"></div>
+    </div>
+  </div>
+</section>
+
+<section id="planos">
+  <div class="sec-head reveal">
+    <p class="kicker">// planos</p>
+    <h2>Escolha como entrar para a Legião</h2>
+    <p>Quatro jeitos de garantir o MEDUSA. Cada plano diz exatamente o que vem nele.</p>
+  </div>
+  <div class="plans" id="plans-grid"></div>
+</section>
+
+<section class="final" id="contato">
+  <div class="reveal">
+    <h2>Bora tirar o projeto <span>do papel?</span></h2>
+    <p>Site, sistema, bot ou app: chama no WhatsApp e conta a ideia.</p>
+    <a class="btn" id="final-wa" target="_blank" rel="noopener">Chama no WhatsApp</a>
+  </div>
+</section>
+
+<footer>
+  <span>CODE LEGION · você sonha, a gente codifica</span>
+  <span>
+    <a href="membros.html">Área de membros</a> ·
+    <a href="admin.html">ADM</a>
+  </span>
+</footer>
+
+<!-- chat -->
+<button id="chat-fab" aria-label="Abrir chat">
+  <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="4" fill="#041004"/><circle cx="9" cy="12" r="1.8" fill="#39ff14"/><circle cx="15" cy="12" r="1.8" fill="#39ff14"/><path d="M12 6V3" stroke="#041004" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="3" r="1.6" fill="#041004"/></svg>
+</button>
+<div id="chat-panel">
+  <div class="head">
+    <img src="logo-claro.png" alt="">
+    <div><b>Legion</b><small>robô da Code Legion · online</small></div>
+  </div>
+  <div id="chat-msgs"></div>
+  <div id="chat-chips"></div>
+  <form id="chat-form">
+    <input id="chat-input" placeholder="Pergunta aí…" maxlength="300" autocomplete="off">
+    <button type="submit">Enviar</button>
+  </form>
+  <a id="chat-wa" target="_blank" rel="noopener">Falar com o Code no WhatsApp</a>
+</div>
+
+<script src="store.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- conteúdo ---------- */
+  let CONTENT = null;
+
+  const ICONS = {
+    site: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 7h.01M10 7h.01"/></svg>',
+    system: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="12" rx="2"/><path d="M8 19h8M12 15v4M8 8l2 2-2 2M13 12h3"/></svg>',
+    program: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M9 9l-2 2 2 2M15 9l2 2-2 2"/></svg>',
+    bot: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M8 13h.01M16 13h.01M9 16h6"/><circle cx="12" cy="3.4" r="1.2"/></svg>',
+    panel: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M10 10v10"/></svg>',
+    app: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',
+    ai: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2 4.5L19 8l-3.5 3.5L17 17l-5-2-5 2 1.5-5.5L5 8l5-.5z"/></svg>'
+  };
+
+  function render(c) {
+    document.getElementById("hero-kicker").textContent = c.hero.kicker;
+    document.getElementById("hero-title").innerHTML = c.hero.title;
+    document.getElementById("hero-sub").textContent = c.hero.sub;
+    document.getElementById("hero-cta1").textContent = c.hero.cta1;
+    document.getElementById("hero-cta2").textContent = c.hero.cta2;
+    document.getElementById("hero-stats").innerHTML = c.stats.map(s =>
+      `<div><b>${s.value}</b><span>${s.label}</span></div>`).join("");
+
+    document.getElementById("services-grid").innerHTML = c.services.map(s => `
+      <div class="svc reveal">
+        <div class="ic">${ICONS[s.icon] || ICONS.ai}</div>
+        <h3>${s.name}</h3><p>${s.desc}</p>
+      </div>`).join("");
+
+    document.getElementById("tool-tag").textContent = c.tool.tag;
+    document.getElementById("tool-name").innerHTML = `<span>${c.tool.name}</span>, a IA local da Legião`;
+    document.getElementById("tool-desc").textContent = c.tool.desc;
+    document.getElementById("tool-bullets").innerHTML = c.tool.bullets.map(b => `<li>${b}</li>`).join("");
+
+    document.getElementById("plans-grid").innerHTML = c.plans.map(p => `
+      <div class="plan reveal ${p.hot ? "hot" : ""}">
+        ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+        <h3>${p.name}</h3>
+        <div class="price">${p.price}</div>
+        <div class="period">${p.period || "&nbsp;"}</div>
+        <ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
+        <a class="btn" target="_blank" rel="noopener" href="${wa(c, p.msg)}">${p.cta}</a>
+      </div>`).join("");
+
+    const waTop = wa(c, "Salve! Vim pelo site da Code Legion e quero tirar um projeto do papel.");
+    document.getElementById("nav-wa").href = waTop;
+    document.getElementById("final-wa").href = waTop;
+    document.getElementById("chat-wa").href = wa(c, "Salve! Vim pelo chat do site da Code Legion.");
+  }
+
+  function wa(c, msg) {
+    return "https://wa.me/" + (c.whatsapp || "5521966179200") + "?text=" + encodeURIComponent(msg);
+  }
+
+  /* ---------- nav + progresso ---------- */
+  const nav = document.getElementById("nav");
+  const prog = document.getElementById("progress");
+  addEventListener("scroll", () => {
+    nav.classList.toggle("scrolled", scrollY > 30);
+    const h = document.documentElement;
+    prog.style.width = (scrollY / (h.scrollHeight - innerHeight) * 100) + "%";
+  }, { passive: true });
+
+  /* ---------- reveal on scroll ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  function observeReveals() { document.querySelectorAll(".reveal:not(.on)").forEach(el => io.observe(el)); }
+
+  /* ---------- tilt 3D + brilho que segue o mouse nos cards ---------- */
+  document.addEventListener("mousemove", e => {
+    document.querySelectorAll(".svc:hover").forEach(card => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      card.style.setProperty("--mx", x + "px");
+      card.style.setProperty("--my", y + "px");
+      const rx = ((y / r.height) - .5) * -8, ry = ((x / r.width) - .5) * 8;
+      card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    });
+  }, { passive: true });
+  document.addEventListener("mouseout", e => {
+    if (e.target.classList && e.target.classList.contains("svc")) e.target.style.transform = "";
+  });
+
+  /* ---------- parallax do robô ---------- */
+  const wrap = document.getElementById("robot-wrap");
+  addEventListener("mousemove", e => {
+    const dx = (e.clientX / innerWidth - .5), dy = (e.clientY / innerHeight - .5);
+    wrap.style.transform = `translate(${dx * 22}px, ${dy * 16}px)`;
+  }, { passive: true });
+
+  /* ---------- olhos do robô seguem o mouse ---------- */
+  const pupils = document.querySelectorAll(".eye-pupil");
+  addEventListener("mousemove", e => {
+    document.querySelectorAll(".eye").forEach((eye, i) => {
+      const r = eye.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const ang = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const d = Math.min(5.5, Math.hypot(e.clientX - cx, e.clientY - cy) / 40);
+      pupils[i].style.transform = `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d}px)`;
+    });
+  }, { passive: true });
+
+  /* ---------- frases digitadas do robô ---------- */
+  const typedEl = document.getElementById("typed");
+  let phrases = ["> inicializando a legião..."];
+  let pi = 0;
+  async function typeLoop() {
+    const phrase = "> " + phrases[pi % phrases.length];
+    for (let i = 0; i <= phrase.length; i++) {
+      typedEl.textContent = phrase.slice(0, i);
+      await new Promise(r => setTimeout(r, 46));
+    }
+    await new Promise(r => setTimeout(r, 1700));
+    for (let i = phrase.length; i >= 0; i--) {
+      typedEl.textContent = phrase.slice(0, i);
+      await new Promise(r => setTimeout(r, 18));
+    }
+    pi++;
+    typeLoop();
+  }
+
+  /* ---------- terminal da MEDUSA ---------- */
+  function runTerminal(c) {
+    const body = document.getElementById("term-body");
+    const lines = c.tool.terminal;
+    let li = 0;
+    function nextLine() {
+      if (li >= lines.length) {
+        setTimeout(() => { body.innerHTML = ""; li = 0; nextLine(); }, 5200);
+        return;
+      }
+      const line = lines[li++];
+      const row = document.createElement("div");
+      const prompt = document.createElement("span");
+      prompt.className = "p"; prompt.textContent = line.p;
+      const cmd = document.createElement("span");
+      cmd.className = line.c.includes("ok") ? "c ok" : "c";
+      row.appendChild(prompt); row.appendChild(cmd);
+      body.appendChild(row);
+      let i = 0;
+      (function tick() {
+        cmd.textContent = line.c.slice(0, ++i);
+        if (i < line.c.length) setTimeout(tick, 26);
+        else setTimeout(nextLine, 620);
+      })();
+    }
+    nextLine();
+  }
+
+  /* ---------- partículas interativas (reagem ao mouse) ---------- */
+  const pc = document.getElementById("particles");
+  const pctx = pc.getContext("2d");
+  let pts = [], mouse = { x: -9999, y: -9999 };
+  function sizeParticles() {
+    pc.width = innerWidth; pc.height = innerHeight;
+    const n = Math.min(90, Math.floor(innerWidth / 16));
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * pc.width, y: Math.random() * pc.height,
+      vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+      r: Math.random() * 1.8 + .6
+    }));
+  }
+  addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  addEventListener("resize", sizeParticles);
+  sizeParticles();
+  (function drawParticles() {
+    pctx.clearRect(0, 0, pc.width, pc.height);
+    for (const p of pts) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 16000) { const f = 2.4 / Math.max(40, Math.sqrt(d2)); p.vx += dx * f * .02; p.vy += dy * f * .02; }
+      p.vx *= .985; p.vy *= .985;
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > pc.width) p.vx *= -1, p.x = Math.max(0, Math.min(pc.width, p.x));
+      if (p.y < 0 || p.y > pc.height) p.vy *= -1, p.y = Math.max(0, Math.min(pc.height, p.y));
+      pctx.beginPath(); pctx.arc(p.x, p.y, p.r, 0, 7);
+      pctx.fillStyle = "rgba(57,255,20,.5)"; pctx.fill();
+    }
+    pctx.strokeStyle = "rgba(57,255,20,.07)";
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j];
+      const d2 = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+      if (d2 < 12000) { pctx.beginPath(); pctx.moveTo(a.x, a.y); pctx.lineTo(b.x, b.y); pctx.stroke(); }
+    }
+    requestAnimationFrame(drawParticles);
+  })();
+
+  /* ---------- chuva de dinheiro ---------- */
+  const mc = document.getElementById("money");
+  const mctx = mc.getContext("2d");
+  let bills = [];
+  function sizeMoney() {
+    mc.width = innerWidth; mc.height = innerHeight;
+    const n = Math.min(26, Math.floor(innerWidth / 60));
+    bills = Array.from({ length: n }, () => newBill(true));
+  }
+  function newBill(anyY) {
+    return {
+      x: Math.random() * innerWidth,
+      y: anyY ? Math.random() * innerHeight : -40,
+      vy: .5 + Math.random() * 1.1,
+      sway: Math.random() * 6.28, swaySpeed: .01 + Math.random() * .02,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * .015,
+      s: 15 + Math.random() * 13, a: .16 + Math.random() * .22
+    };
+  }
+  addEventListener("resize", sizeMoney);
+  sizeMoney();
+  (function drawMoney() {
+    mctx.clearRect(0, 0, mc.width, mc.height);
+    for (let i = 0; i < bills.length; i++) {
+      const b = bills[i];
+      b.sway += b.swaySpeed; b.y += b.vy; b.rot += b.vr;
+      b.x += Math.sin(b.sway) * .5;
+      if (b.y > innerHeight + 50) bills[i] = newBill(false);
+      mctx.save();
+      mctx.translate(b.x, b.y); mctx.rotate(b.rot); mctx.globalAlpha = b.a;
+      mctx.fillStyle = "#22c55e";
+      mctx.fillRect(-b.s, -b.s * .55, b.s * 2, b.s * 1.1);
+      mctx.strokeStyle = "#0a3d1c"; mctx.lineWidth = 1.5;
+      mctx.strokeRect(-b.s, -b.s * .55, b.s * 2, b.s * 1.1);
+      mctx.fillStyle = "#04160a";
+      mctx.font = `bold ${Math.round(b.s * .8)}px monospace`;
+      mctx.textAlign = "center"; mctx.textBaseline = "middle";
+      mctx.fillText("R$", 0, 1);
+      mctx.restore();
+    }
+    requestAnimationFrame(drawMoney);
+  })();
+
+  /* ---------- chat ---------- */
+  const panel = document.getElementById("chat-panel");
+  const fab = document.getElementById("chat-fab");
+  const msgs = document.getElementById("chat-msgs");
+  const chips = document.getElementById("chat-chips");
+  const form = document.getElementById("chat-form");
+  const input = document.getElementById("chat-input");
+  fab.addEventListener("click", () => panel.classList.toggle("open"));
+
+  function addMsg(text, who) {
+    const m = document.createElement("div");
+    m.className = "msg " + who;
+    m.textContent = text;
+    msgs.appendChild(m);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function botAnswer(t, c) {
+    t = t.toLowerCase();
+    if (/pre[çc]o|valor|quanto|plano|mensalidade|vip|pro|b[áa]sica|pr[ée].venda/.test(t)) {
+      return "Os planos do MEDUSA são: Pré-venda R$ 59,90, Básica R$ 99,90, Pro R$ 159,90 e VIP R$ 259,90. Rola até a seção Planos aqui do site pra ver o que vem em cada um, ou chama o Code no WhatsApp.";
+    }
+    if (/servi[çc]o|site|sistema|bot|painel|app|programa|software/.test(t)) {
+      return "A Legião faz sites, sistemas, software, programas de computador, bots, painéis, apps e ferramentas de IA, tudo sob medida. Conta sua ideia pro Code no WhatsApp que ele te passa o caminho.";
+    }
+    if (/membro|vip|[aá]rea|aula|curso|v[ií]deo|download/.test(t)) {
+      return "A área de membros VIP tem as videoaulas e os downloads das ferramentas. O acesso é pra quem tem a senha VIP. Clica em Área VIP no menu.";
+    }
+    if (/medusa|ferramenta|ia|intelig/.test(t)) {
+      return "O MEDUSA é a IA local da Code Legion: roda no seu PC, cria sites e sistemas, edita código com IA e entende voz em português. Sem mensalidade de nuvem.";
+    }
+    if (/oi|ol[áa]|salve|bom dia|boa tarde|boa noite|eae|e a[íi]/.test(t)) {
+      return "Salve! Pergunta aí sobre os planos, os serviços ou a área VIP. Se quiser falar com gente, chama o Code no botão verde aqui embaixo.";
+    }
+    return "Boa pergunta! Pra essa a melhor pessoa é o Code mesmo. Chama ele no WhatsApp no botão verde aqui embaixo que ele responde rapidinho.";
+  }
+
+  const CHIP_QUESTIONS = ["Quanto custa?", "O que vocês fazem?", "Como entro na área VIP?"];
+  function renderChips(c) {
+    chips.innerHTML = "";
+    CHIP_QUESTIONS.forEach(q => {
+      const b = document.createElement("button");
+      b.className = "chip"; b.type = "button"; b.textContent = q;
+      b.addEventListener("click", () => { addMsg(q, "me"); setTimeout(() => addMsg(botAnswer(q, c), "bot"), 350); });
+      chips.appendChild(b);
+    });
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if (!v) return;
+    addMsg(v, "me");
+    input.value = "";
+    setTimeout(() => addMsg(botAnswer(v, CONTENT), "bot"), 420);
+  });
+
+  /* ---------- boot ---------- */
+  LegionStore.load().then(c => {
+    CONTENT = c;
+    phrases = c.hero.phrases;
+    render(c);
+    observeReveals();
+    runTerminal(c);
+    renderChips(c);
+    addMsg(c.chat.welcome, "bot");
+    typeLoop();
+  });
+})();
+</script>
+</body>
+</html>

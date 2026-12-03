@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área de membros VIP — Code Legion</title>
+<meta name="description" content="Área de membros VIP da Code Legion: videoaulas e downloads das ferramentas.">
+<link rel="icon" href="logo-escuro.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #040804; --bg2: #071007; --panel: #0a160b; --panel2: #0d1d0f; --border: #17371c;
+  --green: #39ff14; --green2: #22c55e; --green3: #86ffb0;
+  --text: #eafff0; --muted: #9ec7a7; --dim: #5c8266;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; min-height: 100vh; }
+a { color: var(--green3); text-decoration: none; } a:hover { color: #fff; }
+img { max-width: 100%; display: block; }
+#bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .35; }
+#bg-fade { position: fixed; inset: 0; z-index: -1; background: radial-gradient(80% 60% at 50% 0%, rgba(4,8,4,.3), rgba(4,8,4,.95) 80%); }
+#money { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+
+.member-head { display: flex; align-items: center; gap: 14px; padding: 16px 5vw; border-bottom: 1px solid var(--border);
+  background: rgba(4,8,4,.85); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; }
+.member-head img { width: 32px; height: 32px; }
+.member-head b { letter-spacing: .14em; color: #fff; }
+.member-head .spacer { flex: 1; }
+
+.btn { display: inline-block; background: linear-gradient(135deg, var(--green), var(--green2)); color: #041004 !important;
+  border: 0; border-radius: 12px; padding: 11px 24px; font: 700 13px var(--font); cursor: pointer;
+  box-shadow: 0 6px 20px rgba(57,255,20,.25); text-transform: uppercase; letter-spacing: .04em; }
+.btn:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; border: 1px solid var(--green2); color: var(--green3) !important; box-shadow: none; }
+
+/* portão */
+#gate { min-height: 78vh; display: grid; place-items: center; padding: 40px 5vw; }
+.gate-card { width: min(420px, 92vw); background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+  padding: 38px 34px; text-align: center; box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 40px rgba(57,255,20,.08); }
+.gate-card img { width: 64px; margin: 0 auto 16px; }
+.gate-card h1 { color: #fff; font-size: 24px; margin-bottom: 6px; }
+.gate-card h1 span { color: var(--green); }
+.gate-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+.gate-card input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); padding: 13px 16px; font: 400 15px var(--font); outline: none; margin-bottom: 14px; text-align: center; }
+.gate-card input:focus { border-color: var(--green2); box-shadow: 0 0 0 3px rgba(57,255,20,.12); }
+.gate-card .btn { width: 100%; }
+.err { color: #ff8080; font-size: 13px; margin-top: 12px; }
+.hint { color: var(--dim); font-size: 12px; margin-top: 16px; font-family: var(--mono); }
+
+/* área logada */
+#member-area { display: none; padding: 44px 5vw 90px; max-width: 1100px; margin: 0 auto; }
+#member-area.unlocked { display: block; }
+.empty-note { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.member-title { text-align: center; margin-bottom: 40px; }
+.member-title h1 { color: #fff; font: 800 clamp(26px, 3.4vw, 40px) var(--font); }
+.member-title h1 span { color: var(--green); text-shadow: 0 0 24px rgba(57,255,20,.5); }
+.member-title p { color: var(--muted); }
+
+.block-title { display: flex; align-items: baseline; gap: 12px; margin: 44px 0 20px; }
+.block-title h2 { color: #fff; font-size: 22px; }
+.block-title .kicker { font-family: var(--mono); color: var(--green); font-size: 13px; }
+
+.downloads { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.dl { background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+.dl .tag { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--green); border: 1px solid var(--border);
+  padding: 3px 12px; border-radius: 999px; margin-bottom: 12px; }
+.dl h3 { color: #fff; font-size: 18px; margin-bottom: 6px; }
+.dl p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+.dl .size { color: var(--dim); font-size: 12px; margin-left: 10px; }
+
+.lesson-module { margin-top: 26px; }
+.lesson-module > h3 { font-family: var(--mono); color: var(--green); font-size: 14px; margin-bottom: 14px; }
+.lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.lesson { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+  transition: transform .25s, border-color .25s; }
+.lesson:hover { transform: translateY(-4px); border-color: var(--green2); }
+.lesson .player-wrap { position: relative; }
+.lesson .player-wrap video, .lesson .player-wrap iframe, .lesson .player-wrap img { width: 100%; aspect-ratio: 16/9; border: 0; background: #000; object-fit: cover; }
+.lesson .body { padding: 16px 18px 20px; }
+.lesson h4 { color: #fff; font-size: 15.5px; margin-bottom: 6px; }
+.lesson p { color: var(--muted); font-size: 13px; }
+.lesson .dur { display: inline-block; margin-top: 10px; color: var(--dim); font-size: 12px; font-family: var(--mono); }
+
+/* chat da comunidade */
+#community-chat { max-width: 720px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+#chat-msgs { height: 340px; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.cmsg { max-width: 80%; }
+.cmsg .who { font: 700 11.5px var(--font); color: var(--green); margin-bottom: 3px; }
+.cmsg .bubble { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 13px; font-size: 14px; }
+.cmsg.mine .who { color: var(--green3); text-align: right; }
+.cmsg.mine .bubble { background: rgba(57,255,20,.12); border-color: rgba(57,255,20,.3); }
+#chat-form { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; padding: 14px; border-top: 1px solid var(--border); }
+#chat-form input { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+  padding: 10px 12px; font: 400 14px var(--font); outline: none; }
+#chat-form input:focus { border-color: var(--green2); }
+#chat-form button { background: var(--green); color: #041004; border: 0; border-radius: 10px; padding: 0 18px; font: 700 13px var(--font); cursor: pointer; }
+.chat-note { padding: 10px 16px 14px; color: var(--dim); font-size: 12px; }
+@media (max-width: 640px) { #chat-form { grid-template-columns: 1fr; } }
+
+footer { text-align: center; padding: 26px 5vw; border-top: 1px solid var(--border); color: var(--dim); font-size: 13px; background: rgba(4,8,4,.8); }
+</style>
+</head>
+<body>
+
+<video id="bg-video" autoplay muted loop playsinline><source src="bg-rain.mp4" type="video/mp4"></video>
+<div id="bg-fade"></div>
+<canvas id="money"></canvas>
+
+<header class="member-head">
+  <img src="logo-claro.png" alt="Code Legion">
+  <b>CODE LEGION · ÁREA VIP</b>
+  <span class="spacer"></span>
+  <a class="btn ghost" href="index.html">Voltar ao site</a>
+</header>
+
+<div id="gate">
+  <form class="gate-card" id="gate-form">
+    <img src="logo-claro.png" alt="">
+    <h1>Área de membros <span>VIP</span></h1>
+    <p>Videoaulas e downloads das ferramentas da Legião. Entra com a senha VIP.</p>
+    <input id="f-pass" type="password" placeholder="Senha VIP" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar na área VIP</button>
+    <p class="err" id="gate-error" hidden>Senha incorreta. Tenta de novo.</p>
+    <p class="hint">// acesso exclusivo pra membros</p>
+  </form>
+</div>
+
+<main id="member-area">
+  <div class="member-title">
+    <h1>Bem-vindo à área <span>VIP</span></h1>
+    <p>Downloads das ferramentas e a trilha de videoaulas da Legião.</p>
+  </div>
+
+  <div class="block-title"><span class="kicker">// downloads</span><h2>Ferramentas</h2></div>
+  <div class="downloads" id="downloads-grid"></div>
+
+  <div class="block-title"><span class="kicker">// videoaulas</span><h2>Trilha de aulas</h2></div>
+  <div id="lessons-wrap"></div>
+
+  <div class="block-title"><span class="kicker">// comunidade</span><h2>Chat ao vivo</h2></div>
+  <div id="community-chat">
+    <div id="chat-msgs"></div>
+    <form id="chat-form">
+      <input id="chat-name" placeholder="Seu nome" maxlength="24" autocomplete="off">
+      <input id="chat-input" placeholder="Escreve uma mensagem…" maxlength="500" autocomplete="off">
+      <button type="submit">Enviar</button>
+    </form>
+    <p class="chat-note">Chat da comunidade — as mensagens ficam salvas neste navegador. Chat online entre todos os membros chega quando o backend da Legião subir.</p>
+  </div>
+</main>
+
+<footer>CODE LEGION · área de membros VIP</footer>
+
+<script src="store.js"></script>
+<script>
+(function () {
+  "use strict";
+  let CONTENT = null;
+  const SS_KEY = "codelegion.member.ok";
+
+  function norm(s) { return (s || "").trim().replace(/\s+/g, " ").toLowerCase(); }
+
+  function unlock() {
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("member-area").classList.add("unlocked");
+    renderArea();
+  }
+
+  document.getElementById("gate-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const pass = document.getElementById("f-pass").value;
+    const configured = (CONTENT.membersPassword || "").trim();
+    if (configured && norm(pass) === norm(configured)) {
+      sessionStorage.setItem(SS_KEY, "1");
+      unlock();
+    } else {
+      document.getElementById("gate-error").hidden = false;
+    }
+  });
+
+  /* ---------- downloads + aulas ---------- */
+  function renderArea() {
+    const c = CONTENT;
+    document.getElementById("downloads-grid").innerHTML = (c.downloads || []).length ? c.downloads.map(d => `
+      <div class="dl">
+        <span class="tag">${d.tag || "ferramenta"}</span>
+        <h3>${d.name}</h3>
+        <p>${d.desc || ""}</p>
+        ${d.url
+          ? `<a class="btn" href="${d.url}" target="_blank" rel="noopener">Baixar</a>`
+          : `<span class="btn ghost" style="opacity:.6;cursor:default">Link em breve</span>`}
+        ${d.size ? `<span class="size">${d.size}</span>` : ""}
+      </div>`).join("") : `<p class="empty-note">Os downloads VIP voltam já: estamos migrando os arquivos para a nova área de membros.</p>`;
+
+    const mods = {};
+    (c.lessons || []).forEach(l => { (mods[l.module] = mods[l.module] || []).push(l); });
+    document.getElementById("lessons-wrap").innerHTML = Object.keys(mods).length ? Object.keys(mods).map((m, mi) => `
+      <div class="lesson-module">
+        <h3>&gt; ${m}</h3>
+        <div class="lessons">
+          ${mods[m].map((l, i) => `
+            <div class="lesson">
+              <div class="player-wrap">${playerHtml(l, mi * 10 + i + 1)}</div>
+              <div class="body">
+                <h4>${l.title}</h4>
+                <p>${l.desc || ""}</p>
+                <span class="dur">${l.duration || ""}</span>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>`).join("") : `<p class="empty-note">As videoaulas voltam já: estamos migrando o conteúdo para a nova área de membros.</p>`;
+  }
+
+  function playerHtml(l, n) {
+    const v = (l.video || "").trim();
+    if (!v) return `<img src="${LegionPoster(n)}" alt="${l.title}">`;
+    const yt = v.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+    if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}" title="${l.title}" allowfullscreen loading="lazy"></iframe>`;
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(v)) return `<video src="${v}" controls preload="metadata"></video>`;
+    return `<a href="${v}" target="_blank" rel="noopener"><img src="${LegionPoster(n)}" alt="${l.title}"></a>`;
+  }
+
+  /* ---------- chat da comunidade (local, adaptador plugável) ---------- */
+  const LS_MSGS = "codelegion.chat.v1";
+  const LS_NAME = "codelegion.chatName";
+  const box = document.getElementById("chat-msgs");
+
+  function getMsgs() { try { return JSON.parse(localStorage.getItem(LS_MSGS)) || []; } catch (e) { return []; } }
+  function setMsgs(m) { localStorage.setItem(LS_MSGS, JSON.stringify(m.slice(-120))); }
+
+  function renderMsgs() {
+    const me = localStorage.getItem(LS_NAME) || "";
+    box.innerHTML = "";
+    getMsgs().forEach(m => {
+      const row = document.createElement("div");
+      row.className = "cmsg" + (m.name === me && me ? " mine" : "");
+      const who = document.createElement("div");
+      who.className = "who"; who.textContent = m.name;
+      const bub = document.createElement("div");
+      bub.className = "bubble"; bub.textContent = m.text;
+      row.appendChild(who); row.appendChild(bub);
+      box.appendChild(row);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  document.getElementById("chat-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const nameEl = document.getElementById("chat-name");
+    const input = document.getElementById("chat-input");
+    const name = nameEl.value.trim() || "Legionário";
+    const text = input.value.trim();
+    if (!text) return;
+    localStorage.setItem(LS_NAME, name);
+    const msgs = getMsgs();
+    msgs.push({ name, text, ts: Date.now() });
+    setMsgs(msgs);
+    input.value = "";
+    renderMsgs();
+  });
+  addEventListener("storage", e => { if (e.key === LS_MSGS) renderMsgs(); });
+
+  /* ---------- chuva de dinheiro ---------- */
+  const mc = document.getElementById("money");
+  const mctx = mc.getContext("2d");
+  let bills = [];
+  function sizeMoney() {
+    mc.width = innerWidth; mc.height = innerHeight;
+    bills = Array.from({ length: Math.min(20, Math.floor(innerWidth / 70)) }, () => newBill(true));
+  }
+  function newBill(anyY) {
+    return { x: Math.random() * innerWidth, y: anyY ? Math.random() * innerHeight : -40,
+      vy: .5 + Math.random() * 1.1, sway: Math.random() * 6.28, swaySpeed: .01 + Math.random() * .02,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * .015, s: 14 + Math.random() * 12, a: .14 + Math.random() * .2 };
+  }
+  addEventListener("resize", sizeMoney);
+  sizeMoney();
+  (function drawMoney() {
+    mctx.clearRect(0, 0, mc.width, mc.height);
+    for (let i = 0; i < bills.length; i++) {
+      const b = bills[i];
+      b.sway += b.swaySpeed; b.y += b.vy; b.rot += b.vr; b.x += Math.sin(b.sway) * .5;
+      if (b.y > innerHeight + 50) bills[i] = newBill(false);
+      mctx.save();
+      mctx.translate(b.x, b.y); mctx.rotate(b.rot); mctx.globalAlpha = b.a;
+      mctx.fillStyle = "#22c55e"; mctx.fillRect(-b.s, -b.s * .55, b.s * 2, b.s * 1.1);
+      mctx.strokeStyle = "#0a3d1c"; mctx.lineWidth = 1.5; mctx.strokeRect(-b.s, -b.s * .55, b.s * 2, b.s * 1.1);
+      mctx.fillStyle = "#04160a"; mctx.font = `bold ${Math.round(b.s * .8)}px monospace`;
+      mctx.textAlign = "center"; mctx.textBaseline = "middle"; mctx.fillText("R$", 0, 1);
+      mctx.restore();
+    }
+    requestAnimationFrame(drawMoney);
+  })();
+
+  /* ---------- boot ---------- */
+  LegionStore.load().then(c => {
+    CONTENT = c;
+    if (!(c.membersPassword || "").trim()) {
+      document.getElementById("gate").innerHTML = `
+        <div class="gate-card">
+          <img src="logo-claro.png" alt="">
+          <h1>Área de membros <span>VIP</span></h1>
+          <p>Estamos migrando a área VIP para login individual de cada membro. Quem garantiu a pré-venda recebe o acesso direto no WhatsApp. Volta já!</p>
+        </div>`;
+      return;
+    }
+    if (sessionStorage.getItem(SS_KEY) === "1") unlock();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADM — Code Legion</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo-escuro.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #040804; --bg2: #071007; --panel: #0a160b; --panel2: #0d1d0f; --border: #17371c;
+  --green: #39ff14; --green2: #22c55e; --green3: #86ffb0;
+  --text: #eafff0; --muted: #9ec7a7; --dim: #5c8266;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; min-height: 100vh; }
+a { color: var(--green3); text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+.member-head { display: flex; align-items: center; gap: 14px; padding: 16px 5vw; border-bottom: 1px solid var(--border);
+  background: rgba(4,8,4,.9); position: sticky; top: 0; z-index: 50; }
+.member-head img { width: 32px; height: 32px; }
+.member-head b { letter-spacing: .14em; color: #fff; }
+.member-head .spacer { flex: 1; }
+
+.btn { display: inline-block; background: linear-gradient(135deg, var(--green), var(--green2)); color: #041004 !important;
+  border: 0; border-radius: 12px; padding: 11px 24px; font: 700 13px var(--font); cursor: pointer;
+  text-transform: uppercase; letter-spacing: .04em; }
+.btn:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; border: 1px solid var(--green2); color: var(--green3) !important; }
+.btn.danger { background: transparent; border: 1px solid #7a2e2e; color: #ff9090 !important; }
+.btn.sm { padding: 7px 14px; font-size: 11.5px; }
+
+#gate { min-height: 78vh; display: grid; place-items: center; padding: 40px 5vw; }
+.gate-card { width: min(420px, 92vw); background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+  padding: 38px 34px; text-align: center; box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+.gate-card img { width: 64px; margin: 0 auto 16px; }
+.gate-card h1 { color: #fff; font-size: 24px; margin-bottom: 6px; }
+.gate-card h1 span { color: var(--green); }
+.gate-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+.gate-card input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); padding: 13px 16px; font: 400 15px var(--font); outline: none; margin-bottom: 12px; }
+.gate-card input:focus { border-color: var(--green2); }
+.gate-card .btn { width: 100%; }
+.err { color: #ff8080; font-size: 13px; margin-top: 12px; }
+
+#adm { display: none; max-width: 980px; margin: 0 auto; padding: 36px 5vw 90px; }
+#adm.unlocked { display: block; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 26px; }
+.tab { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 999px;
+  padding: 8px 18px; font: 700 12.5px var(--font); cursor: pointer; }
+.tab.active { background: rgba(57,255,20,.12); border-color: var(--green2); color: var(--green); }
+.pane { display: none; }
+.pane.active { display: block; }
+
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+.card h3 { color: #fff; font-size: 16px; margin-bottom: 14px; }
+.card h3 .k { font-family: var(--mono); color: var(--green); font-size: 12px; margin-right: 8px; }
+label { display: block; color: var(--dim); font-size: 12px; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .06em; }
+input[type=text], input[type=password], input[type=url], textarea, select {
+  width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); padding: 10px 12px; font: 400 14px var(--font); outline: none; }
+textarea { min-height: 90px; resize: vertical; font-family: var(--mono); font-size: 13px; }
+input:focus, textarea:focus, select:focus { border-color: var(--green2); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+.check { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 13.5px; }
+.check input { width: auto; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 12px; margin-bottom: 10px; background: var(--bg2); }
+.item .meta { flex: 1; min-width: 0; }
+.item .meta b { color: #fff; font-size: 14px; display: block; }
+.item .meta span { color: var(--dim); font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { background: rgba(57,255,20,.06); border: 1px dashed var(--green2); border-radius: 14px; padding: 16px 18px;
+  color: var(--muted); font-size: 13.5px; margin-bottom: 18px; }
+.note b { color: var(--green); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.saved { color: var(--green); font-size: 13px; margin-left: 10px; }
+</style>
+</head>
+<body>
+
+<header class="member-head">
+  <img src="logo-claro.png" alt="Code Legion">
+  <b>CODE LEGION · ADM</b>
+  <span class="spacer"></span>
+  <a class="btn ghost sm" href="index.html">Ver o site</a>
+</header>
+
+<div id="gate">
+  <form class="gate-card" id="gate-form">
+    <img src="logo-claro.png" alt="">
+    <h1>Painel <span>ADM</span></h1>
+    <p>Aqui você edita tudo do site: textos, planos, downloads e videoaulas.</p>
+    <input id="f-user" type="text" placeholder="Usuário" autocomplete="username" required>
+    <input id="f-pass" type="password" placeholder="Senha" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar no ADM</button>
+    <p class="err" id="gate-error" hidden>Usuário ou senha incorretos.</p>
+  </form>
+</div>
+
+<main id="adm">
+  <div class="note">
+    <b>Como funciona:</b> as mudanças salvam neste navegador e já aparecem no site pra você.
+    Pra valer pra todo mundo, vá na aba <b>Publicar</b>, exporte o <b>content.json</b> e mande pro Instinct subir no site.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-pane="textos">Textos</button>
+    <button class="tab" data-pane="planos">Planos</button>
+    <button class="tab" data-pane="downloads">Downloads</button>
+    <button class="tab" data-pane="aulas">Videoaulas</button>
+    <button class="tab" data-pane="servicos">Serviços</button>
+    <button class="tab" data-pane="publicar">Publicar</button>
+  </div>
+
+  <!-- TEXTOS -->
+  <section class="pane active" id="pane-textos">
+    <div class="card">
+      <h3><span class="k">// geral</span>Contato e acesso</h3>
+      <label>WhatsApp (só números, com DDI e DDD)</label>
+      <input type="text" id="ed-whatsapp">
+      <label>Senha da área de membros VIP</label>
+      <input type="text" id="ed-pass">
+    </div>
+    <div class="card">
+      <h3><span class="k">// hero</span>Topo do site</h3>
+      <label>Kicker (linha verde pequena)</label>
+      <input type="text" id="ed-kicker">
+      <label>Título (use &lt;em&gt; pra parte verde)</label>
+      <input type="text" id="ed-title">
+      <label>Subtítulo</label>
+      <textarea id="ed-sub" style="min-height:60px"></textarea>
+      <div class="row">
+        <div><label>Botão 1</label><input type="text" id="ed-cta1"></div>
+        <div><label>Botão 2</label><input type="text" id="ed-cta2"></div>
+      </div>
+      <label>Frases do robô (uma por linha)</label>
+      <textarea id="ed-phrases"></textarea>
+    </div>
+    <div class="card">
+      <h3><span class="k">// ferramenta</span>MEDUSA</h3>
+      <label>Descrição</label>
+      <textarea id="ed-tool-desc"></textarea>
+      <label>Diferenciais (um por linha)</label>
+      <textarea id="ed-tool-bullets"></textarea>
+    </div>
+    <div class="actions"><button class="btn" id="save-textos">Salvar textos</button><span class="saved" id="ok-textos" hidden>✓ salvo</span></div>
+  </section>
+
+  <!-- PLANOS -->
+  <section class="pane" id="pane-planos">
+    <div id="plans-edit"></div>
+    <div class="actions"><button class="btn" id="save-planos">Salvar planos</button><span class="saved" id="ok-planos" hidden>✓ salvo</span></div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section class="pane" id="pane-downloads">
+    <div class="card">
+      <h3><span class="k">// novo</span>Subir ferramenta / link</h3>
+      <div class="row">
+        <div><label>Nome</label><input type="text" id="dl-name" placeholder="MEDUSA 1.8.0"></div>
+        <div><label>Tipo</label><input type="text" id="dl-tag" placeholder="Aplicativo • Windows"></div>
+      </div>
+      <label>Descrição</label>
+      <input type="text" id="dl-desc" placeholder="Pacote completo do assistente de IA.">
+      <div class="row">
+        <div><label>Link de download</label><input type="url" id="dl-url" placeholder="https://…"></div>
+        <div><label>Tamanho (opcional)</label><input type="text" id="dl-size" placeholder="120 MB"></div>
+      </div>
+      <div class="actions"><button class="btn sm" id="dl-add">Adicionar download</button></div>
+    </div>
+    <div id="downloads-list"></div>
+  </section>
+
+  <!-- VIDEOAULAS -->
+  <section class="pane" id="pane-aulas">
+    <div class="card">
+      <h3><span class="k">// nova</span>Subir videoaula</h3>
+      <div class="row">
+        <div><label>Módulo</label><input type="text" id="au-module" placeholder="Módulo 1 — Começando"></div>
+        <div><label>Duração</label><input type="text" id="au-duration" placeholder="12 min"></div>
+      </div>
+      <label>Título</label>
+      <input type="text" id="au-title" placeholder="Instalação completa do MEDUSA">
+      <label>Descrição</label>
+      <input type="text" id="au-desc" placeholder="Do download ao primeiro teste de conexão.">
+      <label>Link do vídeo (YouTube ou .mp4)</label>
+      <input type="url" id="au-video" placeholder="https://youtube.com/watch?v=…">
+      <div class="actions"><button class="btn sm" id="au-add">Adicionar aula</button></div>
+    </div>
+    <div id="lessons-list"></div>
+  </section>
+
+  <!-- SERVIÇOS -->
+  <section class="pane" id="pane-servicos">
+    <div class="card">
+      <h3><span class="k">// novo</span>Adicionar serviço</h3>
+      <div class="row">
+        <div><label>Nome</label><input type="text" id="sv-name" placeholder="Automações"></div>
+        <div><label>Ícone</label>
+          <select id="sv-icon">
+            <option value="site">Site</option><option value="system">Sistema</option>
+            <option value="program">Programa</option><option value="bot">Bot</option>
+            <option value="panel">Painel</option><option value="app">App</option><option value="ai">IA</option>
+          </select>
+        </div>
+      </div>
+      <label>Descrição</label>
+      <input type="text" id="sv-desc" placeholder="Automação de tarefas repetitivas do seu negócio.">
+      <div class="actions"><button class="btn sm" id="sv-add">Adicionar serviço</button></div>
+    </div>
+    <div id="services-list"></div>
+  </section>
+
+  <!-- PUBLICAR -->
+  <section class="pane" id="pane-publicar">
+    <div class="card">
+      <h3><span class="k">// publicar</span>Valendo pra todo mundo</h3>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:14px">
+        1. Clique em <b style="color:var(--green)">Exportar content.json</b> pra baixar o arquivo com tudo que você editou.<br>
+        2. Mande o arquivo pro Instinct no WhatsApp que ele sobe a versão nova no ar.<br>
+        3. Pra voltar atrás, use <b>Restaurar padrão</b> (limpa as edições deste navegador).
+      </p>
+      <div class="actions">
+        <button class="btn" id="exp-json">Exportar content.json</button>
+        <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">
+          Importar JSON<input type="file" id="imp-json" accept="application/json" hidden>
+        </label>
+        <button class="btn danger" id="reset-all">Restaurar padrão</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="k">// bruto</span>JSON completo</h3>
+      <textarea id="raw-json" style="min-height:260px"></textarea>
+      <div class="actions"><button class="btn sm" id="save-raw">Salvar JSON</button><span class="saved" id="ok-raw" hidden>✓ salvo</span></div>
+    </div>
+  </section>
+</main>
+
+<script src="store.js"></script>
+<script>
+(function () {
+  "use strict";
+  let C = null;
+  const SS_KEY = "codelegion.admin.ok";
+  const norm = s => (s || "").trim().replace(/\s+/g, " ").toLowerCase();
+
+  document.getElementById("gate-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const u = document.getElementById("f-user").value;
+    const p = document.getElementById("f-pass").value;
+    const configured = (C.membersPassword || "").trim();
+    if (norm(u) === "codelegion" && configured && norm(p) === norm(configured)) {
+      sessionStorage.setItem(SS_KEY, "1");
+      unlock();
+    } else {
+      document.getElementById("gate-error").hidden = false;
+    }
+  });
+
+  function unlock() {
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("adm").classList.add("unlocked");
+    fillAll();
+  }
+
+  /* tabs */
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".pane").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById("pane-" + t.dataset.pane).classList.add("active");
+    if (t.dataset.pane === "publicar") document.getElementById("raw-json").value = JSON.stringify(C, null, 2);
+  }));
+
+  const $ = id => document.getElementById(id);
+
+  function fillAll() {
+    $("ed-whatsapp").value = C.whatsapp || "";
+    $("ed-pass").value = C.membersPassword || "";
+    $("ed-kicker").value = C.hero.kicker || "";
+    $("ed-title").value = C.hero.title || "";
+    $("ed-sub").value = C.hero.sub || "";
+    $("ed-cta1").value = C.hero.cta1 || "";
+    $("ed-cta2").value = C.hero.cta2 || "";
+    $("ed-phrases").value = (C.hero.phrases || []).join("\n");
+    $("ed-tool-desc").value = C.tool.desc || "";
+    $("ed-tool-bullets").value = (C.tool.bullets || []).join("\n");
+    renderPlanEditors();
+    renderDownloadsList();
+    renderLessonsList();
+    renderServicesList();
+  }
+
+  function persist() { LegionStore.save(C); }
+
+  /* textos */
+  $("save-textos").addEventListener("click", () => {
+    C.whatsapp = $("ed-whatsapp").value.replace(/\D/g, "") || C.whatsapp;
+    C.membersPassword = $("ed-pass").value;
+    C.hero.kicker = $("ed-kicker").value;
+    C.hero.title = $("ed-title").value;
+    C.hero.sub = $("ed-sub").value;
+    C.hero.cta1 = $("ed-cta1").value;
+    C.hero.cta2 = $("ed-cta2").value;
+    C.hero.phrases = $("ed-phrases").value.split("\n").map(s => s.trim()).filter(Boolean);
+    C.tool.desc = $("ed-tool-desc").value;
+    C.tool.bullets = $("ed-tool-bullets").value.split("\n").map(s => s.trim()).filter(Boolean);
+    persist(); flash("ok-textos");
+  });
+
+  /* planos */
+  function renderPlanEditors() {
+    $("plans-edit").innerHTML = "";
+    C.plans.forEach((p, i) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <h3><span class="k">// plano ${i + 1}</span>${p.name}</h3>
+        <div class="row">
+          <div><label>Nome</label><input type="text" data-p="${i}" data-f="name" value="${esc(p.name)}"></div>
+          <div><label>Preço</label><input type="text" data-p="${i}" data-f="price" value="${esc(p.price)}"></div>
+        </div>
+        <div class="row">
+          <div><label>Período (opcional)</label><input type="text" data-p="${i}" data-f="period" value="${esc(p.period || "")}" placeholder="/mês"></div>
+          <div><label>Selo (opcional)</label><input type="text" data-p="${i}" data-f="badge" value="${esc(p.badge || "")}"></div>
+        </div>
+        <label>O que vem no plano (um por linha)</label>
+        <textarea data-p="${i}" data-f="features">${esc((p.features || []).join("\n"))}</textarea>
+        <div class="row">
+          <div><label>Texto do botão</label><input type="text" data-p="${i}" data-f="cta" value="${esc(p.cta)}"></div>
+          <div><label>Mensagem pro WhatsApp</label><input type="text" data-p="${i}" data-f="msg" value="${esc(p.msg || "")}"></div>
+        </div>
+        <label class="check"><input type="checkbox" data-p="${i}" data-f="hot" ${p.hot ? "checked" : ""}> Destacar como "mais pedido"</label>`;
+      $("plans-edit").appendChild(card);
+    });
+  }
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+  $("save-planos").addEventListener("click", () => {
+    document.querySelectorAll("#plans-edit [data-p]").forEach(el => {
+      const p = C.plans[+el.dataset.p], f = el.dataset.f;
+      if (f === "features") p.features = el.value.split("\n").map(s => s.trim()).filter(Boolean);
+      else if (f === "hot") p.hot = el.checked;
+      else p[f] = el.value;
+    });
+    persist(); flash("ok-planos");
+  });
+
+  /* downloads */
+  function renderDownloadsList() {
+    $("downloads-list").innerHTML = C.downloads.map((d, i) => `
+      <div class="item">
+        <div class="meta"><b>${esc(d.name)}</b><span>${esc(d.tag || "")} · ${esc(d.url || "sem link")}</span></div>
+        <button class="btn danger sm" data-del-dl="${i}">Remover</button>
+      </div>`).join("") || '<p style="color:var(--dim);font-size:13px">Nenhum download ainda.</p>';
+    document.querySelectorAll("[data-del-dl]").forEach(b => b.addEventListener("click", () => {
+      C.downloads.splice(+b.dataset.delDl, 1); persist(); renderDownloadsList();
+    }));
+  }
+  $("dl-add").addEventListener("click", () => {
+    const name = $("dl-name").value.trim();
+    if (!name) return;
+    C.downloads.push({ name, tag: $("dl-tag").value.trim(), desc: $("dl-desc").value.trim(),
+      url: $("dl-url").value.trim(), size: $("dl-size").value.trim() });
+    ["dl-name", "dl-tag", "dl-desc", "dl-url", "dl-size"].forEach(id => $(id).value = "");
+    persist(); renderDownloadsList();
+  });
+
+  /* videoaulas */
+  function renderLessonsList() {
+    $("lessons-list").innerHTML = C.lessons.map((l, i) => `
+      <div class="item">
+        <div class="meta"><b>${esc(l.title)}</b><span>${esc(l.module || "")} · ${esc(l.video || "sem vídeo ainda")}</span></div>
+        <button class="btn danger sm" data-del-au="${i}">Remover</button>
+      </div>`).join("") || '<p style="color:var(--dim);font-size:13px">Nenhuma aula ainda.</p>';
+    document.querySelectorAll("[data-del-au]").forEach(b => b.addEventListener("click", () => {
+      C.lessons.splice(+b.dataset.delAu, 1); persist(); renderLessonsList();
+    }));
+  }
+  $("au-add").addEventListener("click", () => {
+    const title = $("au-title").value.trim();
+    if (!title) return;
+    C.lessons.push({ id: "l" + Date.now(), module: $("au-module").value.trim() || "Módulo 1",
+      title, desc: $("au-desc").value.trim(), duration: $("au-duration").value.trim(), video: $("au-video").value.trim() });
+    ["au-title", "au-desc", "au-duration", "au-video"].forEach(id => $(id).value = "");
+    persist(); renderLessonsList();
+  });
+
+  /* serviços */
+  function renderServicesList() {
+    $("services-list").innerHTML = C.services.map((s, i) => `
+      <div class="item">
+        <div class="meta"><b>${esc(s.name)}</b><span>${esc(s.desc || "")}</span></div>
+        <button class="btn danger sm" data-del-sv="${i}">Remover</button>
+      </div>`).join("");
+    document.querySelectorAll("[data-del-sv]").forEach(b => b.addEventListener("click", () => {
+      C.services.splice(+b.dataset.delSv, 1); persist(); renderServicesList();
+    }));
+  }
+  $("sv-add").addEventListener("click", () => {
+    const name = $("sv-name").value.trim();
+    if (!name) return;
+    C.services.push({ icon: $("sv-icon").value, name, desc: $("sv-desc").value.trim() });
+    $("sv-name").value = ""; $("sv-desc").value = "";
+    persist(); renderServicesList();
+  });
+
+  /* publicar */
+  $("exp-json").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(C, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "content.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $("imp-json").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try { C = Object.assign(LegionStore.defaults(), JSON.parse(r.result)); persist(); fillAll(); $("raw-json").value = JSON.stringify(C, null, 2); }
+      catch (err) { alert("JSON inválido: " + err.message); }
+    };
+    r.readAsText(f);
+  });
+  $("reset-all").addEventListener("click", () => {
+    if (!confirm("Isso apaga TODAS as edições salvas neste navegador. Continuar?")) return;
+    LegionStore.reset();
+    C = LegionStore.defaults();
+    fillAll();
+    $("raw-json").value = JSON.stringify(C, null, 2);
+  });
+  $("save-raw").addEventListener("click", () => {
+    try { C = JSON.parse($("raw-json").value); persist(); fillAll(); flash("ok-raw"); }
+    catch (err) { alert("JSON inválido: " + err.message); }
+  });
+
+  function flash(id) {
+    const el = $(id);
+    el.hidden = false;
+    setTimeout(() => el.hidden = true, 2200);
+  }
+
+  LegionStore.load().then(c => {
+    C = c;
+    if (!(c.membersPassword || "").trim()) {
+      document.getElementById("gate").innerHTML = `
+        <div class="gate-card">
+          <img src="logo-claro.png" alt="">
+          <h1>Painel <span>ADM</span></h1>
+          <p>O painel ADM fica fora do ar até a migração para o backend com login individual. Em breve!</p>
+        </div>`;
+      return;
+    }
+    if (sessionStorage.getItem(SS_KEY) === "1") unlock();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" width="420" font-family="'DejaVu Sans Mono','Liberation Mono',monospace"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#gl)">
+<polygon points="70,12 124,43 124,107 70,138 16,107 16,43" fill="none" stroke="#39ff14" stroke-width="7" stroke-linejoin="round"/>
+<polygon points="70,30 108,52 108,98 70,120 32,98 32,52" fill="none" stroke="#39ff14" stroke-width="2" opacity=".7"/>
+<path d="M50 62 L72 77 L50 92" fill="none" stroke="#39ff14" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
+<rect x="80" y="88" width="24" height="7" fill="#39ff14"/>
+<text x="150" y="82" font-size="62" font-weight="700" fill="#39ff14" letter-spacing="3">CODE</text>
+<text x="150" y="128" font-size="46" font-weight="700" fill="#e8ffe0" letter-spacing="9">LEGION</text>
+</g></svg>
